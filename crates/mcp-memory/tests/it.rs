@@ -37,9 +37,15 @@ async fn memory_roundtrip() {
     .expect("create");
     assert!(create.pointer("/result/content").is_some());
 
-    let read = call_tool(&srv, &client, &session_id, "read_graph", serde_json::json!({}))
-        .await
-        .expect("read");
+    let read = call_tool(
+        &srv,
+        &client,
+        &session_id,
+        "read_graph",
+        serde_json::json!({}),
+    )
+    .await
+    .expect("read");
     let txt = read
         .pointer("/result/content/0/text")
         .and_then(|v| v.as_str())

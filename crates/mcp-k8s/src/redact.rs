@@ -38,7 +38,10 @@ mod tests {
     fn redact_strips_managed_fields() {
         let mut v = fixture();
         redact_pod(&mut v, false);
-        assert!(v["metadata"]["managedFields"].is_null() || v["metadata"].get("managedFields").is_none());
+        assert!(
+            v["metadata"]["managedFields"].is_null()
+                || v["metadata"].get("managedFields").is_none()
+        );
     }
 
     #[test]
@@ -48,10 +51,16 @@ mod tests {
         let env = &v["spec"]["containers"][0]["env"];
         let foo = &env[0];
         assert_eq!(foo["name"], "FOO");
-        assert!(foo.get("value").is_none(), "value should be scrubbed: {foo}");
+        assert!(
+            foo.get("value").is_none(),
+            "value should be scrubbed: {foo}"
+        );
         let bar = &env[1];
         assert_eq!(bar["name"], "BAR");
-        assert!(bar.get("valueFrom").is_none(), "valueFrom should be dropped: {bar}");
+        assert!(
+            bar.get("valueFrom").is_none(),
+            "valueFrom should be dropped: {bar}"
+        );
     }
 
     #[test]
@@ -87,7 +96,9 @@ pub fn redact_pod(v: &mut Value, reveal_env: bool) {
         for key in ["containers", "initContainers", "ephemeralContainers"] {
             if let Some(Value::Array(arr)) = spec.get_mut(key) {
                 for c in arr.iter_mut() {
-                    let Some(co) = c.as_object_mut() else { continue };
+                    let Some(co) = c.as_object_mut() else {
+                        continue;
+                    };
                     if let Some(Value::Array(env)) = co.get_mut("env") {
                         for e in env.iter_mut() {
                             if let Some(eo) = e.as_object_mut() {

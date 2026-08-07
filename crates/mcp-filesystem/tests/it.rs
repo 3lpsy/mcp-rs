@@ -44,7 +44,10 @@ async fn write_then_read_roundtrip() {
     .await
     .expect("write_file");
     let txt = extract_text(&written);
-    assert!(txt.contains("notes/hi.txt"), "expected path in result: {txt}");
+    assert!(
+        txt.contains("notes/hi.txt"),
+        "expected path in result: {txt}"
+    );
     assert!(txt.contains("\"bytes\":11"), "expected bytes count: {txt}");
 
     let read = call_tool(
@@ -135,7 +138,9 @@ async fn tenants_isolated() {
     .await
     .expect("spawn");
 
-    let (a_client, a_session) = initialize_with(srv.port, "alice").await.expect("alice init");
+    let (a_client, a_session) = initialize_with(srv.port, "alice")
+        .await
+        .expect("alice init");
     call_tool_with(
         srv.port,
         "alice",
@@ -273,6 +278,9 @@ async fn tools_list_advertises_all_14_tools() {
         "list_sessions",
         "describe_session",
     ] {
-        assert!(names.contains(&expected.to_string()), "missing {expected}: {names:?}");
+        assert!(
+            names.contains(&expected.to_string()),
+            "missing {expected}: {names:?}"
+        );
     }
 }

@@ -6,7 +6,9 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mcp_common::{auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing};
+use mcp_common::{
+    auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), McpError> {
@@ -39,7 +41,12 @@ async fn main() -> Result<(), McpError> {
         "startup"
     );
 
-    let client = server::build_client(&base, &master_key, tls_skip_verify, Duration::from_secs_f64(timeout))?;
+    let client = server::build_client(
+        &base,
+        &master_key,
+        tls_skip_verify,
+        Duration::from_secs_f64(timeout),
+    )?;
     let cfg = Arc::new(server::Config {
         base_url: base,
         client,
@@ -52,5 +59,8 @@ async fn main() -> Result<(), McpError> {
         .map_err(|e| McpError::Boot(format!("bad bind addr: {e}")))?;
 
     let factory_cfg = cfg.clone();
-    run_streamable_http(addr, auth, move || server::LiteLlmServer::new(factory_cfg.clone())).await
+    run_streamable_http(addr, auth, move || {
+        server::LiteLlmServer::new(factory_cfg.clone())
+    })
+    .await
 }

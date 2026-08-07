@@ -54,7 +54,9 @@ impl SearxngServer {
         tools::search(&self.config, args).await
     }
 
-    #[tool(description = "Fetch a URL and return its text content. HTML is stripped to plain text.")]
+    #[tool(
+        description = "Fetch a URL and return its text content. HTML is stripped to plain text."
+    )]
     async fn fetch(
         &self,
         Parameters(args): Parameters<tools::FetchArgs>,

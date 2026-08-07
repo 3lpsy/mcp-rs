@@ -35,14 +35,19 @@ pub fn parse_hash_map(raw: &str) -> Result<HashMapPerBearer, String> {
     if s.is_empty() {
         return Ok(HashMap::new());
     }
-    let parsed: serde_json::Value = serde_json::from_str(s).map_err(|e| format!("invalid JSON: {e}"))?;
+    let parsed: serde_json::Value =
+        serde_json::from_str(s).map_err(|e| format!("invalid JSON: {e}"))?;
     let obj = parsed.as_object().ok_or("must be a JSON object")?.clone();
     let mut out = HashMap::new();
     for (bearer, hashes) in obj {
-        let arr = hashes.as_array().ok_or_else(|| format!("{bearer:?} must be a list"))?;
+        let arr = hashes
+            .as_array()
+            .ok_or_else(|| format!("{bearer:?} must be a list"))?;
         let mut set = HashSet::new();
         for h in arr {
-            let s = h.as_str().ok_or_else(|| format!("{bearer:?} entry must be string"))?;
+            let s = h
+                .as_str()
+                .ok_or_else(|| format!("{bearer:?} entry must be string"))?;
             if s.len() != 64 || !s.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
                 return Err(format!("{bearer:?} contains non-hash entry: {s:?}"));
             }
@@ -54,7 +59,11 @@ pub fn parse_hash_map(raw: &str) -> Result<HashMapPerBearer, String> {
 }
 
 pub fn constant_time_contains(set: &HashSet<String>, candidate: &str) -> bool {
-    if candidate.len() != 64 || !candidate.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
+    if candidate.len() != 64
+        || !candidate
+            .chars()
+            .all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+    {
         return false;
     }
     let cand = candidate.as_bytes();

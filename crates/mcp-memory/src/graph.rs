@@ -84,7 +84,6 @@ impl Graph {
         }
         out
     }
-
 }
 
 pub fn rel_key(r: &Relation) -> (String, String, String) {

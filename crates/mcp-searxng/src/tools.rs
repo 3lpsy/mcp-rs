@@ -41,7 +41,9 @@ fn default_limit() -> u32 {
 pub struct FetchArgs {
     #[schemars(description = "Absolute http(s) URL to fetch.")]
     pub url: String,
-    #[schemars(description = "Truncate returned text to this many characters (1-200000, default 5000).")]
+    #[schemars(
+        description = "Truncate returned text to this many characters (1-200000, default 5000)."
+    )]
     #[serde(default = "default_max_chars")]
     pub max_chars: usize,
 }
@@ -191,7 +193,10 @@ pub async fn search(cfg: &Arc<Config>, args: SearchArgs) -> Result<CallToolResul
                                 .get("content")
                                 .and_then(|v| v.as_str())
                                 .map(String::from),
-                            engine: item.get("engine").and_then(|v| v.as_str()).map(String::from),
+                            engine: item
+                                .get("engine")
+                                .and_then(|v| v.as_str())
+                                .map(String::from),
                             score: item.get("score").and_then(|v| v.as_f64()),
                             published_date: item
                                 .get("publishedDate")
@@ -315,14 +320,16 @@ pub async fn fetch(cfg: &Arc<Config>, args: FetchArgs) -> Result<CallToolResult,
             }
         };
 
-        let (request_url, host_override) =
-            pin_url(&current, &resolved.host, &resolved.ips[0].to_string(), resolved.port, &resolved.scheme);
+        let (request_url, host_override) = pin_url(
+            &current,
+            &resolved.host,
+            &resolved.ips[0].to_string(),
+            resolved.port,
+            &resolved.scheme,
+        );
 
         let mut headers = HeaderMap::new();
-        headers.insert(
-            USER_AGENT,
-            HeaderValue::from_static("mcp-searxng/1.0"),
-        );
+        headers.insert(USER_AGENT, HeaderValue::from_static("mcp-searxng/1.0"));
         if let Some(host_hdr) = host_override {
             if let Ok(v) = HeaderValue::from_str(&host_hdr) {
                 headers.insert(HOST, v);
@@ -414,7 +421,12 @@ pub async fn fetch(cfg: &Arc<Config>, args: FetchArgs) -> Result<CallToolResult,
     }
 
     let mut text = String::from_utf8_lossy(&chunks).to_string();
-    if ctype.contains("html") || (ctype.is_empty() && text[..text.len().min(1024)].to_lowercase().contains("<html")) {
+    if ctype.contains("html")
+        || (ctype.is_empty()
+            && text[..text.len().min(1024)]
+                .to_lowercase()
+                .contains("<html"))
+    {
         text = html_to_text(&text);
     }
 
@@ -480,14 +492,8 @@ fn pin_url(
         format!("{ip_host}:{port}")
     };
     let path = u.path();
-    let query = u
-        .query()
-        .map(|q| format!("?{q}"))
-        .unwrap_or_default();
-    let fragment = u
-        .fragment()
-        .map(|f| format!("#{f}"))
-        .unwrap_or_default();
+    let query = u.query().map(|q| format!("?{q}")).unwrap_or_default();
+    let fragment = u.fragment().map(|f| format!("#{f}")).unwrap_or_default();
     let rewritten = format!("{scheme}://{netloc}{path}{query}{fragment}");
     let host_header = if port == 80 {
         host.to_string()

@@ -57,7 +57,9 @@ impl K8sServer {
         tools::pods_list(&self.config, a).await
     }
 
-    #[tool(description = "Return pod spec+status. Summary by default; pass detail=\"full\" for raw object minus managedFields.")]
+    #[tool(
+        description = "Return pod spec+status. Summary by default; pass detail=\"full\" for raw object minus managedFields."
+    )]
     async fn pods_get(
         &self,
         Parameters(a): Parameters<tools::PodsGetArgs>,
@@ -73,7 +75,9 @@ impl K8sServer {
         tools::pods_log(&self.config, a).await
     }
 
-    #[tool(description = "Pod CPU/memory usage from metrics.k8s.io. CPU in millicores, memory in bytes.")]
+    #[tool(
+        description = "Pod CPU/memory usage from metrics.k8s.io. CPU in millicores, memory in bytes."
+    )]
     async fn pods_top(
         &self,
         Parameters(a): Parameters<tools::PodsTopArgs>,

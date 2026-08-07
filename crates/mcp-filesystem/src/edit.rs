@@ -98,7 +98,11 @@ pub fn apply_one(modified: &str, edit: &EditOp) -> Option<String> {
             let mut out: Vec<String> = Vec::with_capacity(content_lines.len());
             out.extend(content_lines[..i].iter().map(|s| (*s).to_string()));
             out.extend(rebuilt);
-            out.extend(content_lines[i + old_lines.len()..].iter().map(|s| (*s).to_string()));
+            out.extend(
+                content_lines[i + old_lines.len()..]
+                    .iter()
+                    .map(|s| (*s).to_string()),
+            );
             return Some(out.join("\n"));
         }
     }
@@ -106,7 +110,9 @@ pub fn apply_one(modified: &str, edit: &EditOp) -> Option<String> {
 }
 
 fn leading_ws(s: &str) -> String {
-    s.chars().take_while(|c| c.is_whitespace() && *c != '\n').collect()
+    s.chars()
+        .take_while(|c| c.is_whitespace() && *c != '\n')
+        .collect()
 }
 
 /// Standard unified diff with context=3. Empty result when inputs match.

@@ -14,7 +14,8 @@ use mcp_common::errors::tool_internal;
 
 use crate::tools;
 
-pub const INSTRUCTIONS: &str = "Per-tenant knowledge graph. All state is scoped to the caller's API key — \
+pub const INSTRUCTIONS: &str =
+    "Per-tenant knowledge graph. All state is scoped to the caller's API key — \
 no cross-tenant reads or writes.";
 
 pub struct Config {
@@ -83,7 +84,9 @@ impl MemoryServer {
         tools::create_entities(&self.config, &tenant, a).await
     }
 
-    #[tool(description = "Create relations. Duplicate (from, to, relationType) triples are skipped.")]
+    #[tool(
+        description = "Create relations. Duplicate (from, to, relationType) triples are skipped."
+    )]
     async fn create_relations(
         &self,
         Parameters(a): Parameters<tools::CreateRelationsArgs>,
@@ -152,7 +155,9 @@ impl MemoryServer {
         tools::search_nodes(&self.config, &tenant, a).await
     }
 
-    #[tool(description = "Fetch named entities plus relations that touch at least one of them on both ends.")]
+    #[tool(
+        description = "Fetch named entities plus relations that touch at least one of them on both ends."
+    )]
     async fn open_nodes(
         &self,
         Parameters(a): Parameters<tools::OpenNodesArgs>,

@@ -11,13 +11,9 @@ fn bin_path() -> PathBuf {
 }
 
 async fn start_with_upstream(upstream: &str) -> Server {
-    spawn_bin(
-        &bin_path(),
-        "sx-key",
-        &[("MCP_SEARXNG_URL", upstream)],
-    )
-    .await
-    .expect("spawn")
+    spawn_bin(&bin_path(), "sx-key", &[("MCP_SEARXNG_URL", upstream)])
+        .await
+        .expect("spawn")
 }
 
 #[tokio::test]
@@ -107,7 +103,10 @@ async fn fetch_blocks_localhost() {
     .expect("call");
     let body: serde_json::Value = serde_json::from_str(&extract_text(&r)).expect("json");
     let err = body["error"].as_str().unwrap_or("");
-    assert!(err.starts_with("blocked:"), "expected blocked: error, got {body:?}");
+    assert!(
+        err.starts_with("blocked:"),
+        "expected blocked: error, got {body:?}"
+    );
 }
 
 #[tokio::test]
@@ -125,5 +124,8 @@ async fn fetch_blocks_private_ip_literal() {
     .expect("call");
     let body: serde_json::Value = serde_json::from_str(&extract_text(&r)).expect("json");
     let err = body["error"].as_str().unwrap_or("");
-    assert!(err.starts_with("blocked:"), "expected blocked: error, got {body:?}");
+    assert!(
+        err.starts_with("blocked:"),
+        "expected blocked: error, got {body:?}"
+    );
 }

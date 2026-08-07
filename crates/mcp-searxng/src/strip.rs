@@ -55,7 +55,11 @@ fn parse_tag(tag: &[u8]) -> (bool, Option<String>) {
     let mut iter = tag.iter().copied();
     let first = iter.next();
     let is_close = matches!(first, Some(b'/'));
-    let rest: Vec<u8> = if is_close { iter.collect() } else { tag.to_vec() };
+    let rest: Vec<u8> = if is_close {
+        iter.collect()
+    } else {
+        tag.to_vec()
+    };
     let name: Vec<u8> = rest
         .iter()
         .copied()
@@ -64,9 +68,12 @@ fn parse_tag(tag: &[u8]) -> (bool, Option<String>) {
     if name.is_empty() {
         return (is_close, None);
     }
-    Some((is_close, String::from_utf8_lossy(&name).to_ascii_lowercase()))
-        .map(|(c, n)| (c, Some(n)))
-        .unwrap_or((is_close, None))
+    Some((
+        is_close,
+        String::from_utf8_lossy(&name).to_ascii_lowercase(),
+    ))
+    .map(|(c, n)| (c, Some(n)))
+    .unwrap_or((is_close, None))
 }
 
 fn is_self_closing(tag: &[u8]) -> bool {

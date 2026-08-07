@@ -7,7 +7,9 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mcp_common::{auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing};
+use mcp_common::{
+    auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), McpError> {
@@ -52,5 +54,8 @@ async fn main() -> Result<(), McpError> {
     });
 
     let factory_cfg = config.clone();
-    run_streamable_http(addr, auth, move || server::SearxngServer::new(factory_cfg.clone())).await
+    run_streamable_http(addr, auth, move || {
+        server::SearxngServer::new(factory_cfg.clone())
+    })
+    .await
 }

@@ -34,7 +34,10 @@ impl IntoResponse for McpError {
             McpError::Invalid(m) => (StatusCode::BAD_REQUEST, m.clone()),
             McpError::Timeout(m) => (StatusCode::GATEWAY_TIMEOUT, m.clone()),
             McpError::Upstream(m) => (StatusCode::BAD_GATEWAY, m.clone()),
-            _ => (StatusCode::INTERNAL_SERVER_ERROR, "internal error".to_string()),
+            _ => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "internal error".to_string(),
+            ),
         };
         (status, Json(serde_json::json!({ "error": msg }))).into_response()
     }

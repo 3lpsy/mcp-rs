@@ -121,10 +121,7 @@ async fn save(cfg: &Arc<Config>, tenant: &TenantCtx, g: &Graph) -> Result<(), Er
         )));
     }
     let target = memory_path(cfg, tenant);
-    let tmp = dir.join(format!(
-        "memory.jsonl.{}.tmp",
-        std::process::id()
-    ));
+    let tmp = dir.join(format!("memory.jsonl.{}.tmp", std::process::id()));
     tokio::fs::write(&tmp, body.as_bytes())
         .await
         .map_err(|e| tool_internal(format!("memory graph write: {e}")))?;
@@ -347,7 +344,10 @@ pub async fn delete_relations(
     json_ok(&serde_json::json!({ "relationsRemoved": removed }))
 }
 
-pub async fn read_graph(cfg: &Arc<Config>, tenant: &TenantCtx) -> Result<CallToolResult, ErrorData> {
+pub async fn read_graph(
+    cfg: &Arc<Config>,
+    tenant: &TenantCtx,
+) -> Result<CallToolResult, ErrorData> {
     let g = load(cfg, tenant).await?;
     json_ok(&g)
 }
@@ -359,10 +359,15 @@ pub async fn search_nodes(
 ) -> Result<CallToolResult, ErrorData> {
     let q = args.query.trim().to_lowercase();
     if q.is_empty() {
-        return Err(tool_invalid("query must contain at least one non-whitespace character"));
+        return Err(tool_invalid(
+            "query must contain at least one non-whitespace character",
+        ));
     }
     if q.len() > cfg.max_query {
-        return Err(tool_invalid(format!("query exceeds MCP_MAX_QUERY_CHARS={}", cfg.max_query)));
+        return Err(tool_invalid(format!(
+            "query exceeds MCP_MAX_QUERY_CHARS={}",
+            cfg.max_query
+        )));
     }
     let g = load(cfg, tenant).await?;
     let hits: Vec<Entity> = g
@@ -438,7 +443,9 @@ mod tests {
     }
 
     fn tenant(s: &str) -> TenantCtx {
-        TenantCtx { api_key: Arc::from(s) }
+        TenantCtx {
+            api_key: Arc::from(s),
+        }
     }
 
     #[tokio::test]

@@ -129,7 +129,11 @@ fn resolve_hash(allowlist: &HashSet<String>, key_hash: Option<&str>) -> Result<S
     Ok(allowlist.iter().next().cloned().unwrap())
 }
 
-async fn get_json(cfg: &Arc<Config>, path: &str, params: &[(String, String)]) -> Result<Value, ErrorData> {
+async fn get_json(
+    cfg: &Arc<Config>,
+    path: &str,
+    params: &[(String, String)],
+) -> Result<Value, ErrorData> {
     let mut url = format!("{}{}", cfg.base_url, path);
     let qs = url::form_urlencoded::Serializer::new(String::new())
         .extend_pairs(params.iter().map(|(k, v)| (k.as_str(), v.as_str())))
@@ -181,7 +185,8 @@ async fn get_json(cfg: &Arc<Config>, path: &str, params: &[(String, String)]) ->
 
 fn unwrap_info(v: &Value) -> Option<&Value> {
     let obj = v.as_object()?;
-    obj.get("info").and_then(|i| i.as_object().map(|_| obj.get("info").unwrap()))
+    obj.get("info")
+        .and_then(|i| i.as_object().map(|_| obj.get("info").unwrap()))
         .or(Some(v))
 }
 
@@ -211,9 +216,8 @@ fn key_info_from(kh: &str, info: &Value) -> KeyInfo {
 }
 
 fn validate_date(s: &str, label: &str) -> Result<Date, ErrorData> {
-    s.parse::<Date>().map_err(|_| {
-        tool_invalid(format!("{label} must be YYYY-MM-DD, got {s:?}"))
-    })
+    s.parse::<Date>()
+        .map_err(|_| tool_invalid(format!("{label} must be YYYY-MM-DD, got {s:?}")))
 }
 
 fn validate_month(s: &str) -> Result<(i16, i8), ErrorData> {
@@ -413,7 +417,12 @@ pub async fn list_my_keys(
     hashes.sort();
     let futs = hashes.into_iter().map(|h| {
         let cfg = cfg.clone();
-        async move { (h.clone(), get_json(&cfg, "/key/info", &[("key".into(), h)]).await) }
+        async move {
+            (
+                h.clone(),
+                get_json(&cfg, "/key/info", &[("key".into(), h)]).await,
+            )
+        }
     });
     let results = join_all(futs).await;
     let keys: Vec<MyKey> = results
@@ -435,7 +444,10 @@ pub async fn list_my_keys(
                 };
                 MyKey {
                     key_hash: h,
-                    key_alias: info.get("key_alias").and_then(|v| v.as_str()).map(String::from),
+                    key_alias: info
+                        .get("key_alias")
+                        .and_then(|v| v.as_str())
+                        .map(String::from),
                     spend: info.get("spend").and_then(|v| v.as_f64()),
                     max_budget: info.get("max_budget").and_then(|v| v.as_f64()),
                     models: info.get("models").and_then(|v| v.as_array()).map(|a| {
@@ -548,14 +560,8 @@ pub async fn get_monthly_summary(
     let start = Date::new(year, mon, 1).map_err(|e| tool_invalid(e.to_string()))?;
     let last_day = start.last_of_month().day();
     let end = Date::new(year, mon, last_day).map_err(|e| tool_invalid(e.to_string()))?;
-    let (rows, upstream_total, truncated) = paginate_spend(
-        cfg,
-        &kh,
-        &start.to_string(),
-        &end.to_string(),
-        cfg.max_logs,
-    )
-    .await?;
+    let (rows, upstream_total, truncated) =
+        paginate_spend(cfg, &kh, &start.to_string(), &end.to_string(), cfg.max_logs).await?;
 
     let mut total_spend = 0.0;
     let mut total_tokens: i64 = 0;
@@ -574,10 +580,7 @@ pub async fn get_monthly_summary(
         completion_tokens += row_tokens(r, "completion_tokens");
         total_requests += 1;
         let model = row_model(r);
-        let cur = by_model
-            .get(&model)
-            .and_then(|v| v.as_f64())
-            .unwrap_or(0.0);
+        let cur = by_model.get(&model).and_then(|v| v.as_f64()).unwrap_or(0.0);
         by_model.insert(model, json!(round6(cur + s)));
         match row_date(r) {
             Some(d) => {

@@ -85,19 +85,23 @@ pub fn safe(
     let rel = user_path.trim_start_matches('/');
     let candidate = root.join(rel);
     let real = if candidate.exists() {
-        std::fs::canonicalize(&candidate).map_err(|e| tool_internal(format!("canonicalize: {e}")))?
+        std::fs::canonicalize(&candidate)
+            .map_err(|e| tool_internal(format!("canonicalize: {e}")))?
     } else {
         canonicalize_parents(&candidate)
     };
     if real != root && !is_within(&real, &root) {
-        return Err(tool_invalid(format!("path escapes session root: {user_path}")));
+        return Err(tool_invalid(format!(
+            "path escapes session root: {user_path}"
+        )));
     }
     if !real.exists() {
         if must_exist {
             return Err(tool_invalid(format!("file not found: {user_path}")));
         }
         if let Some(parent) = real.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| tool_internal(format!("mkdir parent: {e}")))?;
+            std::fs::create_dir_all(parent)
+                .map_err(|e| tool_internal(format!("mkdir parent: {e}")))?;
         }
     }
     Ok(real)
@@ -179,7 +183,12 @@ pub fn save_sessions_sync(cfg: &Arc<Config>, tenant: &TenantCtx, sessions: &[Ses
     }
 }
 
-pub fn upsert_session(cfg: &Arc<Config>, tenant: &TenantCtx, session_id: &str, description: Option<String>) {
+pub fn upsert_session(
+    cfg: &Arc<Config>,
+    tenant: &TenantCtx,
+    session_id: &str,
+    description: Option<String>,
+) {
     let mut sessions = load_sessions_sync(cfg, tenant);
     if let Some(s) = sessions.iter_mut().find(|s| s.session_id == session_id) {
         if let Some(d) = description {

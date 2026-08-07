@@ -129,9 +129,7 @@ fn match_key(keys: &HashSet<String>, candidate: &str) -> Option<String> {
     }
     let cand_bytes = candidate.as_bytes();
     for k in keys.iter() {
-        if k.len() == cand_bytes.len()
-            && bool::from(k.as_bytes().ct_eq(cand_bytes))
-        {
+        if k.len() == cand_bytes.len() && bool::from(k.as_bytes().ct_eq(cand_bytes)) {
             return Some(k.clone());
         }
     }
@@ -164,15 +162,11 @@ mod tests {
         Router::new()
             .route(
                 "/echo",
-                post(|Extension(ctx): Extension<TenantCtx>| async move {
-                    ctx.api_key.to_string()
-                }),
+                post(|Extension(ctx): Extension<TenantCtx>| async move { ctx.api_key.to_string() }),
             )
             .route(
                 "/whoami",
-                get(|Extension(ctx): Extension<TenantCtx>| async move {
-                    ctx.api_key.to_string()
-                }),
+                get(|Extension(ctx): Extension<TenantCtx>| async move { ctx.api_key.to_string() }),
             )
             .route("/healthz", get(|| async { "ok" }))
             .layer(BearerLayer::new(keys))

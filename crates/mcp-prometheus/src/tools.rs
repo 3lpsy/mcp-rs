@@ -292,7 +292,11 @@ async fn get_api(
     let warnings: Vec<String> = body
         .get("warnings")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(String::from))
+                .collect()
+        })
         .unwrap_or_default();
 
     if body.get("status").and_then(|s| s.as_str()) == Some("error") {
@@ -372,7 +376,10 @@ pub async fn execute_query(
             return json_err(&err_validation(format!("timeout: {e}")));
         }
     }
-    params.push(("timeout".into(), capped_query_timeout(cfg, args.timeout.as_deref())));
+    params.push((
+        "timeout".into(),
+        capped_query_timeout(cfg, args.timeout.as_deref()),
+    ));
     params.push(("limit".into(), capped_limit(cfg, args.limit).to_string()));
 
     let res = get_api(cfg, "/api/v1/query", &params).await;
@@ -440,7 +447,10 @@ pub async fn execute_range_query(
         ("start".into(), args.start.clone()),
         ("end".into(), args.end.clone()),
         ("step".into(), args.step.clone()),
-        ("timeout".into(), capped_query_timeout(cfg, args.timeout.as_deref())),
+        (
+            "timeout".into(),
+            capped_query_timeout(cfg, args.timeout.as_deref()),
+        ),
         ("limit".into(), capped_limit(cfg, args.limit).to_string()),
     ];
 
@@ -671,8 +681,10 @@ pub async fn get_metric_metadata(
             return json_err(&e);
         }
     }
-    let mut params: Vec<(String, String)> =
-        vec![("limit".into(), capped_metadata_limit(cfg, args.limit).to_string())];
+    let mut params: Vec<(String, String)> = vec![(
+        "limit".into(),
+        capped_metadata_limit(cfg, args.limit).to_string(),
+    )];
     if let Some(m) = args.metric {
         params.push(("metric".into(), m));
     }

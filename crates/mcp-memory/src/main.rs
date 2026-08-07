@@ -5,7 +5,9 @@ mod tools;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use mcp_common::{auth::BearerLayer, env, errors::McpError, run_streamable_http, tenant, trace::init_tracing};
+use mcp_common::{
+    auth::BearerLayer, env, errors::McpError, run_streamable_http, tenant, trace::init_tracing,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), McpError> {
@@ -49,5 +51,8 @@ async fn main() -> Result<(), McpError> {
         .map_err(|e| McpError::Boot(format!("bad bind addr: {e}")))?;
 
     let factory_cfg = cfg.clone();
-    run_streamable_http(addr, auth, move || server::MemoryServer::new(factory_cfg.clone())).await
+    run_streamable_http(addr, auth, move || {
+        server::MemoryServer::new(factory_cfg.clone())
+    })
+    .await
 }

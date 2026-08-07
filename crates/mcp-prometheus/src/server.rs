@@ -53,7 +53,9 @@ impl PrometheusServer {
         tools::execute_query(&self.config, a).await
     }
 
-    #[tool(description = "Range PromQL query — evaluates `query` at each `step` between `start` and `end`.")]
+    #[tool(
+        description = "Range PromQL query — evaluates `query` at each `step` between `start` and `end`."
+    )]
     async fn execute_range_query(
         &self,
         Parameters(a): Parameters<tools::ExecuteRangeQueryArgs>,

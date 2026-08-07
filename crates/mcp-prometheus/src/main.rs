@@ -7,7 +7,9 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mcp_common::{auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing};
+use mcp_common::{
+    auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), McpError> {
@@ -31,7 +33,8 @@ async fn main() -> Result<(), McpError> {
 
     if prom_token.is_some() && (prom_user.is_some() || prom_pass.is_some()) {
         return Err(McpError::Boot(
-            "PROMETHEUS_TOKEN is mutually exclusive with PROMETHEUS_USERNAME/PROMETHEUS_PASSWORD".into(),
+            "PROMETHEUS_TOKEN is mutually exclusive with PROMETHEUS_USERNAME/PROMETHEUS_PASSWORD"
+                .into(),
         ));
     }
     if prom_user.is_some() != prom_pass.is_some() {
@@ -78,5 +81,8 @@ async fn main() -> Result<(), McpError> {
         .map_err(|e| McpError::Boot(format!("bad bind addr: {e}")))?;
 
     let factory_cfg = cfg.clone();
-    run_streamable_http(addr, auth, move || server::PrometheusServer::new(factory_cfg.clone())).await
+    run_streamable_http(addr, auth, move || {
+        server::PrometheusServer::new(factory_cfg.clone())
+    })
+    .await
 }

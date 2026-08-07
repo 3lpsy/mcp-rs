@@ -7,7 +7,9 @@ use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use mcp_common::{auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing};
+use mcp_common::{
+    auth::BearerLayer, env, errors::McpError, run_streamable_http, trace::init_tracing,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), McpError> {
@@ -31,7 +33,8 @@ async fn main() -> Result<(), McpError> {
     let max_log_tail_lines = env::env_usize("MCP_MAX_LOG_TAIL_LINES", 2000)?;
     // Hard deadline on every kube API call so a stalled connection / expired SA
     // token can never hang a tool. 30s default.
-    let api_timeout = std::time::Duration::from_secs_f64(env::env_f64("MCP_K8S_API_TIMEOUT", 30.0)?);
+    let api_timeout =
+        std::time::Duration::from_secs_f64(env::env_f64("MCP_K8S_API_TIMEOUT", 30.0)?);
 
     let auth = BearerLayer::from_env()?;
     tracing::info!(
@@ -73,5 +76,8 @@ async fn main() -> Result<(), McpError> {
         .map_err(|e| McpError::Boot(format!("bad bind addr: {e}")))?;
 
     let factory_cfg = cfg.clone();
-    run_streamable_http(addr, auth, move || server::K8sServer::new(factory_cfg.clone())).await
+    run_streamable_http(addr, auth, move || {
+        server::K8sServer::new(factory_cfg.clone())
+    })
+    .await
 }

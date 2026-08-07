@@ -262,10 +262,7 @@ fn pod_to_value(pod: &Pod) -> Value {
 
 // --- tools ---
 
-pub async fn pods_list(
-    cfg: &Arc<Config>,
-    args: PodsListArgs,
-) -> Result<CallToolResult, ErrorData> {
+pub async fn pods_list(cfg: &Arc<Config>, args: PodsListArgs) -> Result<CallToolResult, ErrorData> {
     check_ns(cfg, &args.namespace)?;
     let api: Api<Pod> = Api::namespaced(cfg.client.clone(), &args.namespace);
     let mut params = ListParams::default().limit((cfg.max_pods + 1) as u32);
@@ -309,10 +306,7 @@ pub async fn pods_list(
     }))
 }
 
-pub async fn pods_get(
-    cfg: &Arc<Config>,
-    args: PodsGetArgs,
-) -> Result<CallToolResult, ErrorData> {
+pub async fn pods_get(cfg: &Arc<Config>, args: PodsGetArgs) -> Result<CallToolResult, ErrorData> {
     check_ns(cfg, &args.namespace)?;
     let api: Api<Pod> = Api::namespaced(cfg.client.clone(), &args.namespace);
     let pod = k8s_call(
@@ -390,10 +384,7 @@ pub async fn pods_get(
     json_ok(&summary)
 }
 
-pub async fn pods_log(
-    cfg: &Arc<Config>,
-    args: PodsLogArgs,
-) -> Result<CallToolResult, ErrorData> {
+pub async fn pods_log(cfg: &Arc<Config>, args: PodsLogArgs) -> Result<CallToolResult, ErrorData> {
     check_ns(cfg, &args.namespace)?;
     let api: Api<Pod> = Api::namespaced(cfg.client.clone(), &args.namespace);
     let capped_tail = args.tail_lines.min(cfg.max_log_tail_lines as i64);
@@ -470,10 +461,7 @@ pub async fn pods_log(
     }))
 }
 
-pub async fn pods_top(
-    cfg: &Arc<Config>,
-    args: PodsTopArgs,
-) -> Result<CallToolResult, ErrorData> {
+pub async fn pods_top(cfg: &Arc<Config>, args: PodsTopArgs) -> Result<CallToolResult, ErrorData> {
     if let Some(ns) = args.namespace.as_deref() {
         check_ns(cfg, ns)?;
     }
@@ -525,8 +513,16 @@ pub async fn pods_top(
         let mut total_cpu = 0i64;
         let mut total_mem = 0i64;
         for c in containers_arr {
-            let cname = c.get("name").and_then(|v| v.as_str()).unwrap_or("?").to_string();
-            let usage = c.get("usage").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+            let cname = c
+                .get("name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("?")
+                .to_string();
+            let usage = c
+                .get("usage")
+                .and_then(|v| v.as_object())
+                .cloned()
+                .unwrap_or_default();
             let cpu_str = usage.get("cpu").and_then(|v| v.as_str()).unwrap_or("0");
             let mem_str = usage.get("memory").and_then(|v| v.as_str()).unwrap_or("0");
             let cpu = match parse_cpu_millicores(cpu_str) {
@@ -613,9 +609,9 @@ pub async fn events_list(
         .into_iter()
         .collect();
 
-    let cutoff_secs = args.since_seconds.map(|s| {
-        jiff::Timestamp::now().as_second() - s
-    });
+    let cutoff_secs = args
+        .since_seconds
+        .map(|s| jiff::Timestamp::now().as_second() - s);
 
     let mut summaries: Vec<Value> = Vec::new();
     for ev in list.items {
@@ -663,9 +659,7 @@ pub async fn events_list(
 }
 
 fn event_to_summary(ev: &Event) -> Value {
-    let invo = ev
-        .involved_object
-        .clone();
+    let invo = ev.involved_object.clone();
     let inv = json!({
         "kind": invo.kind,
         "name": invo.name,
@@ -706,9 +700,10 @@ mod tests {
     // A future that resolves before the deadline passes through unchanged.
     #[tokio::test]
     async fn fast_future_passes_through() {
-        let r: Result<i32, _> =
-            with_deadline(Duration::from_secs(5), "fast", async { Ok::<i32, kube::Error>(42) })
-                .await;
+        let r: Result<i32, _> = with_deadline(Duration::from_secs(5), "fast", async {
+            Ok::<i32, kube::Error>(42)
+        })
+        .await;
         assert_eq!(r.unwrap(), 42);
     }
 

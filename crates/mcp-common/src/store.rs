@@ -23,7 +23,10 @@ impl TenantLocks {
         if let Some(l) = self.map.get(hash) {
             return l.clone();
         }
-        let entry = self.map.entry(hash.to_string()).or_insert_with(|| Arc::new(Mutex::new(())));
+        let entry = self
+            .map
+            .entry(hash.to_string())
+            .or_insert_with(|| Arc::new(Mutex::new(())));
         entry.clone()
     }
 }
@@ -130,14 +133,8 @@ mod tests {
         let store = NdjsonStore::open(tmp.path());
         store.write("a", "f", b"alpha").await.unwrap();
         store.write("b", "f", b"beta").await.unwrap();
-        assert_eq!(
-            store.read("a", "f").await.unwrap().unwrap(),
-            "alpha"
-        );
-        assert_eq!(
-            store.read("b", "f").await.unwrap().unwrap(),
-            "beta"
-        );
+        assert_eq!(store.read("a", "f").await.unwrap().unwrap(), "alpha");
+        assert_eq!(store.read("b", "f").await.unwrap().unwrap(), "beta");
     }
 
     #[test]

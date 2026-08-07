@@ -36,7 +36,10 @@ async fn lists_tools_and_calls_get_current_time() {
     )
     .await
     .expect("call");
-    assert!(r.pointer("/result/content").is_some(), "missing content: {r}");
+    assert!(
+        r.pointer("/result/content").is_some(),
+        "missing content: {r}"
+    );
 }
 
 #[tokio::test]

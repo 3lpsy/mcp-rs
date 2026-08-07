@@ -336,7 +336,12 @@ pub async fn directory_tree(
     json_ok(&nodes)
 }
 
-fn walk(d: &std::path::Path, depth: usize, cfg: &Arc<Config>, counter: &mut usize) -> Vec<serde_json::Value> {
+fn walk(
+    d: &std::path::Path,
+    depth: usize,
+    cfg: &Arc<Config>,
+    counter: &mut usize,
+) -> Vec<serde_json::Value> {
     if *counter >= cfg.max_tree_nodes {
         return vec![json!({ "name": "...", "type": "truncated" })];
     }
@@ -362,7 +367,10 @@ fn walk(d: &std::path::Path, depth: usize, cfg: &Arc<Config>, counter: &mut usiz
         *counter += 1;
         let child = d.join(&name);
         let md = std::fs::symlink_metadata(&child).ok();
-        let is_link = md.as_ref().map(|m| m.file_type().is_symlink()).unwrap_or(false);
+        let is_link = md
+            .as_ref()
+            .map(|m| m.file_type().is_symlink())
+            .unwrap_or(false);
         let is_dir = !is_link && md.as_ref().map(|m| m.is_dir()).unwrap_or(false);
         if is_dir {
             if depth >= cfg.max_tree_depth {
@@ -570,7 +578,9 @@ mod tests {
     }
 
     fn tenant(s: &str) -> TenantCtx {
-        TenantCtx { api_key: Arc::from(s) }
+        TenantCtx {
+            api_key: Arc::from(s),
+        }
     }
 
     #[tokio::test]

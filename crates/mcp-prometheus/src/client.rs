@@ -19,8 +19,7 @@ pub fn build_client(
     let mut headers = HeaderMap::new();
     headers.insert(USER_AGENT, HeaderValue::from_static("mcp-prometheus/1.0"));
     if let Some(o) = orgid {
-        let v =
-            HeaderValue::from_str(o).map_err(|e| McpError::Boot(format!("bad ORGID: {e}")))?;
+        let v = HeaderValue::from_str(o).map_err(|e| McpError::Boot(format!("bad ORGID: {e}")))?;
         headers.insert(HeaderName::from_static("x-scope-orgid"), v);
     }
     if let Some(t) = bearer_token {

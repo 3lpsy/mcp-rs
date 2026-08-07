@@ -11,13 +11,9 @@ fn bin_path() -> PathBuf {
 }
 
 async fn start_with_upstream(upstream: &str) -> Server {
-    spawn_bin(
-        &bin_path(),
-        "p-key",
-        &[("PROMETHEUS_URL", upstream)],
-    )
-    .await
-    .expect("spawn")
+    spawn_bin(&bin_path(), "p-key", &[("PROMETHEUS_URL", upstream)])
+        .await
+        .expect("spawn")
 }
 
 #[tokio::test]
@@ -177,10 +173,7 @@ async fn find_series_truncates_to_max_series() {
     let srv = spawn_bin(
         &bin_path(),
         "p-key",
-        &[
-            ("PROMETHEUS_URL", &mock.uri()),
-            ("MCP_MAX_SERIES", "5"),
-        ],
+        &[("PROMETHEUS_URL", &mock.uri()), ("MCP_MAX_SERIES", "5")],
     )
     .await
     .expect("spawn");

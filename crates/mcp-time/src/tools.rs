@@ -12,7 +12,9 @@ const BARE_ZONE_OK: &[&str] = &["UTC", "GMT", "Zulu"];
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct GetCurrentTime {
-    #[schemars(description = "IANA timezone name (e.g. 'America/New_York', 'Europe/London', 'UTC'). Omit to use the server default.")]
+    #[schemars(
+        description = "IANA timezone name (e.g. 'America/New_York', 'Europe/London', 'UTC'). Omit to use the server default."
+    )]
     #[serde(default)]
     pub timezone: Option<String>,
 }
@@ -46,7 +48,10 @@ pub struct TimeConversionResult {
     pub time_difference: String,
 }
 
-pub async fn get_current_time(default_tz: &str, args: GetCurrentTime) -> Result<CallToolResult, ErrorData> {
+pub async fn get_current_time(
+    default_tz: &str,
+    args: GetCurrentTime,
+) -> Result<CallToolResult, ErrorData> {
     let tz_name = resolve_tz(default_tz, args.timezone.as_deref());
     let tz = zone(&tz_name, "timezone")?;
     let now = Zoned::now().with_time_zone(tz);
@@ -54,7 +59,10 @@ pub async fn get_current_time(default_tz: &str, args: GetCurrentTime) -> Result<
     json_result(&time_result(&tz_name, &now))
 }
 
-pub async fn convert_time(default_tz: &str, args: ConvertTime) -> Result<CallToolResult, ErrorData> {
+pub async fn convert_time(
+    default_tz: &str,
+    args: ConvertTime,
+) -> Result<CallToolResult, ErrorData> {
     let src_name = resolve_tz(default_tz, args.source_timezone.as_deref());
     let tgt_name = resolve_tz(default_tz, args.target_timezone.as_deref());
     let src = zone(&src_name, "source_timezone")?;
@@ -102,7 +110,11 @@ fn resolve_tz(default_tz: &str, raw: Option<&str>) -> String {
     match raw {
         Some(s) => {
             let t = s.trim();
-            if t.is_empty() { default_tz.to_string() } else { t.to_string() }
+            if t.is_empty() {
+                default_tz.to_string()
+            } else {
+                t.to_string()
+            }
         }
         None => default_tz.to_string(),
     }
@@ -117,9 +129,7 @@ fn zone(tz_name: &str, label: &str) -> Result<TimeZone, ErrorData> {
 }
 
 fn time_result(tz_name: &str, z: &Zoned) -> TimeResult {
-    let datetime = z
-        .strftime("%Y-%m-%dT%H:%M:%S%:z")
-        .to_string();
+    let datetime = z.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string();
     let day_of_week = weekday_name(z.weekday());
     let is_dst = z.time_zone().to_offset_info(z.timestamp()).dst().is_dst();
     TimeResult {
@@ -161,16 +171,19 @@ fn zone_warning(tz_name: &str) -> Option<String> {
 
 fn format_hours(hours: f64) -> String {
     let one = format!("{hours:+.1}");
-    if one.parse::<f64>().map(|f| (f - hours).abs() < 1e-9).unwrap_or(false) {
+    if one
+        .parse::<f64>()
+        .map(|f| (f - hours).abs() < 1e-9)
+        .unwrap_or(false)
+    {
         return one;
     }
     format!("{hours:+.2}")
 }
 
 fn json_result<T: Serialize>(v: &T) -> Result<CallToolResult, ErrorData> {
-    let text = serde_json::to_string(v).map_err(|e| {
-        ErrorData::internal_error(format!("serialize: {e}"), None)
-    })?;
+    let text = serde_json::to_string(v)
+        .map_err(|e| ErrorData::internal_error(format!("serialize: {e}"), None))?;
     Ok(CallToolResult::success(vec![Content::text(text)]))
 }
 

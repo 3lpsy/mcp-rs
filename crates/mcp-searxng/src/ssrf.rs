@@ -127,7 +127,10 @@ fn reject_ip(ip: IpAddr, allowed_cidrs: &[IpNet]) -> Result<(), SsrfError> {
         return Ok(());
     }
     let normalized = match ip {
-        IpAddr::V6(v6) => v6.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(IpAddr::V6(v6)),
+        IpAddr::V6(v6) => v6
+            .to_ipv4_mapped()
+            .map(IpAddr::V4)
+            .unwrap_or(IpAddr::V6(v6)),
         _ => ip,
     };
     let bad = match normalized {
@@ -211,16 +214,17 @@ pub fn in_allowlist(addr: IpAddr, allowed_cidrs: &[IpNet]) -> bool {
         return false;
     }
     let normalized = match addr {
-        IpAddr::V6(v6) => v6.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(IpAddr::V6(v6)),
+        IpAddr::V6(v6) => v6
+            .to_ipv4_mapped()
+            .map(IpAddr::V4)
+            .unwrap_or(IpAddr::V6(v6)),
         _ => addr,
     };
-    allowed_cidrs
-        .iter()
-        .any(|net| match (net, normalized) {
-            (IpNet::V4(n), IpAddr::V4(ip)) => n.contains(&ip),
-            (IpNet::V6(n), IpAddr::V6(ip)) => n.contains(&ip),
-            _ => false,
-        })
+    allowed_cidrs.iter().any(|net| match (net, normalized) {
+        (IpNet::V4(n), IpAddr::V4(ip)) => n.contains(&ip),
+        (IpNet::V6(n), IpAddr::V6(ip)) => n.contains(&ip),
+        _ => false,
+    })
 }
 
 #[cfg(test)]
@@ -262,21 +266,21 @@ mod tests {
     fn special_ranges_blocked_precisely() {
         // Inside reserved sub-ranges: rejected.
         for ip in [
-            "0.1.2.3",            // 0.0.0.0/8
-            "100.64.0.1",         // CGNAT
-            "100.127.255.254",    // CGNAT upper edge
-            "127.0.0.1",          // loopback
-            "169.254.0.1",        // link-local
-            "192.0.0.1",          // IETF protocol
-            "192.0.2.1",          // TEST-NET-1
-            "192.168.1.1",        // RFC1918
-            "198.18.0.1",         // benchmark
-            "198.19.0.1",         // benchmark
-            "198.51.100.1",       // TEST-NET-2
-            "203.0.113.1",        // TEST-NET-3
-            "224.0.0.1",          // multicast
-            "240.0.0.1",          // class E
-            "255.255.255.255",    // broadcast
+            "0.1.2.3",         // 0.0.0.0/8
+            "100.64.0.1",      // CGNAT
+            "100.127.255.254", // CGNAT upper edge
+            "127.0.0.1",       // loopback
+            "169.254.0.1",     // link-local
+            "192.0.0.1",       // IETF protocol
+            "192.0.2.1",       // TEST-NET-1
+            "192.168.1.1",     // RFC1918
+            "198.18.0.1",      // benchmark
+            "198.19.0.1",      // benchmark
+            "198.51.100.1",    // TEST-NET-2
+            "203.0.113.1",     // TEST-NET-3
+            "224.0.0.1",       // multicast
+            "240.0.0.1",       // class E
+            "255.255.255.255", // broadcast
         ] {
             let v: Ipv4Addr = ip.parse().unwrap();
             assert!(is_v4_special(v), "expected {ip} to be blocked");
@@ -288,15 +292,15 @@ mod tests {
         // These first-octet values used to be wholesale blocked by the old
         // overly-broad octet match. They are globally-routable public space.
         for ip in [
-            "100.50.0.1",         // 100/8 outside CGNAT 100.64-127
-            "100.128.0.1",        // ditto
-            "169.50.100.1",       // 169/8 outside link-local 169.254
-            "169.255.0.1",        // ditto
-            "198.0.0.1",          // 198/8 outside 198.18/15 and 198.51.100/24
-            "198.20.0.1",         // ditto
-            "198.52.0.1",         // ditto
-            "203.0.0.1",          // 203/8 outside 203.0.113/24
-            "203.1.0.1",          // ditto
+            "100.50.0.1",   // 100/8 outside CGNAT 100.64-127
+            "100.128.0.1",  // ditto
+            "169.50.100.1", // 169/8 outside link-local 169.254
+            "169.255.0.1",  // ditto
+            "198.0.0.1",    // 198/8 outside 198.18/15 and 198.51.100/24
+            "198.20.0.1",   // ditto
+            "198.52.0.1",   // ditto
+            "203.0.0.1",    // 203/8 outside 203.0.113/24
+            "203.1.0.1",    // ditto
         ] {
             let v: Ipv4Addr = ip.parse().unwrap();
             assert!(
