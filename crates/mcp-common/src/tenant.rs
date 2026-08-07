@@ -34,6 +34,21 @@ pub struct TenantRoot {
     pub root: PathBuf,
 }
 
+pub fn init_tenant_root() -> Result<TenantRoot, McpError> {
+    let salt_env = std::env::var("MCP_PATH_SALT").unwrap_or_default();
+    if salt_env.is_empty() {
+        return Err(McpError::Boot("MCP_PATH_SALT must be set".into()));
+    }
+    let root = std::env::var("MCP_DATA_ROOT").unwrap_or_else(|_| "/data".into());
+    let root = PathBuf::from(root);
+    std::fs::create_dir_all(&root)?;
+    let root = std::fs::canonicalize(&root)?;
+    Ok(TenantRoot {
+        salt: salt_env.into_bytes(),
+        root,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,19 +81,4 @@ mod tests {
         let b = hash_tenant(b"salt", "k2").as_str().to_string();
         assert_ne!(a, b);
     }
-}
-
-pub fn init_tenant_root() -> Result<TenantRoot, McpError> {
-    let salt_env = std::env::var("MCP_PATH_SALT").unwrap_or_default();
-    if salt_env.is_empty() {
-        return Err(McpError::Boot("MCP_PATH_SALT must be set".into()));
-    }
-    let root = std::env::var("MCP_DATA_ROOT").unwrap_or_else(|_| "/data".into());
-    let root = PathBuf::from(root);
-    std::fs::create_dir_all(&root)?;
-    let root = std::fs::canonicalize(&root)?;
-    Ok(TenantRoot {
-        salt: salt_env.into_bytes(),
-        root,
-    })
 }

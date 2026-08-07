@@ -108,11 +108,13 @@ pub async fn initialize_with(
     if !resp.status().is_success() {
         return Err(format!("init bad status: {}", resp.status()));
     }
+    // Stateless server (`with_stateful_mode(false)`) issues no session id;
+    // fall back to a placeholder — the server ignores the header either way.
     let session_id = resp
         .headers()
         .get("mcp-session-id")
         .and_then(|v| v.to_str().ok())
-        .ok_or("no session id")?
+        .unwrap_or("stateless")
         .to_string();
     let initialized = serde_json::json!({
         "jsonrpc": "2.0",

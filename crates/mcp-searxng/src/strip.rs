@@ -29,9 +29,7 @@ pub fn html_to_text(body: &str) -> String {
             if let Some(n) = name {
                 if SKIP_TAGS.contains(&n.as_str()) {
                     if is_close {
-                        if skip_depth > 0 {
-                            skip_depth -= 1;
-                        }
+                        skip_depth = skip_depth.saturating_sub(1);
                     } else if !is_self_closing(tag) {
                         skip_depth += 1;
                     }

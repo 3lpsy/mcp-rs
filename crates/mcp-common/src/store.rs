@@ -89,6 +89,19 @@ pub fn ensure_dir_sync(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+fn nonce_hex(bytes: usize) -> String {
+    use sha2::Digest;
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut h = sha2::Sha256::new();
+    h.update(nanos.to_le_bytes());
+    h.update(std::process::id().to_le_bytes());
+    let digest = hex::encode(h.finalize());
+    digest[..bytes * 2].to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,17 +159,4 @@ mod tests {
         let b1 = locks.for_tenant("bob");
         assert!(!Arc::ptr_eq(&a1, &b1));
     }
-}
-
-fn nonce_hex(bytes: usize) -> String {
-    use sha2::Digest;
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut h = sha2::Sha256::new();
-    h.update(nanos.to_le_bytes());
-    h.update(std::process::id().to_le_bytes());
-    let digest = hex::encode(h.finalize());
-    digest[..bytes * 2].to_string()
 }

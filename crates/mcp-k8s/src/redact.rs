@@ -1,5 +1,38 @@
 use serde_json::Value;
 
+/// Strip env values + managedFields in-place. Always wipes managedFields;
+/// env value is hidden unless reveal_env is allowed AND requested.
+pub fn redact_pod(v: &mut Value, reveal_env: bool) {
+    if let Some(meta) = v.get_mut("metadata").and_then(Value::as_object_mut) {
+        meta.remove("managedFields");
+    }
+    if reveal_env {
+        return;
+    }
+    if let Some(spec) = v.get_mut("spec").and_then(Value::as_object_mut) {
+        for key in ["containers", "initContainers", "ephemeralContainers"] {
+            if let Some(Value::Array(arr)) = spec.get_mut(key) {
+                for c in arr.iter_mut() {
+                    let Some(co) = c.as_object_mut() else {
+                        continue;
+                    };
+                    if let Some(Value::Array(env)) = co.get_mut("env") {
+                        for e in env.iter_mut() {
+                            if let Some(eo) = e.as_object_mut() {
+                                let name = eo.get("name").cloned();
+                                eo.clear();
+                                if let Some(n) = name {
+                                    eo.insert("name".into(), n);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,38 +113,5 @@ mod tests {
         assert!(v["metadata"].get("managedFields").is_none());
         // env values survived.
         assert_eq!(v["spec"]["containers"][0]["env"][0]["value"], "secret");
-    }
-}
-
-/// Strip env values + managedFields in-place. Always wipes managedFields;
-/// env value is hidden unless reveal_env is allowed AND requested.
-pub fn redact_pod(v: &mut Value, reveal_env: bool) {
-    if let Some(meta) = v.get_mut("metadata").and_then(Value::as_object_mut) {
-        meta.remove("managedFields");
-    }
-    if reveal_env {
-        return;
-    }
-    if let Some(spec) = v.get_mut("spec").and_then(Value::as_object_mut) {
-        for key in ["containers", "initContainers", "ephemeralContainers"] {
-            if let Some(Value::Array(arr)) = spec.get_mut(key) {
-                for c in arr.iter_mut() {
-                    let Some(co) = c.as_object_mut() else {
-                        continue;
-                    };
-                    if let Some(Value::Array(env)) = co.get_mut("env") {
-                        for e in env.iter_mut() {
-                            if let Some(eo) = e.as_object_mut() {
-                                let name = eo.get("name").cloned();
-                                eo.clear();
-                                if let Some(n) = name {
-                                    eo.insert("name".into(), n);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }

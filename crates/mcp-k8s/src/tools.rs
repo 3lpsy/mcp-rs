@@ -191,7 +191,7 @@ fn pod_summary(pod: &Pod) -> Value {
     let age = meta
         .creation_timestamp
         .as_ref()
-        .map(|t| format_age(t))
+        .map(format_age)
         .unwrap_or_else(|| "?".into());
 
     json!({
