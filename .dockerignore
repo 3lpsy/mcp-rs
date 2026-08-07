@@ -1,0 +1,10 @@
+target
+**/target
+.git
+.github
+docs
+.env
+*.md
+.gitignore
+.dockerignore
+justfile
