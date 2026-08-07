@@ -1323,7 +1323,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "mcp-common"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "async-trait",
  "axum",
@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-filesystem"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "dashmap",
  "glob",
@@ -1370,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-k8s"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "http",
  "jiff",
@@ -1388,11 +1388,11 @@ dependencies = [
 
 [[package]]
 name = "mcp-launcher"
-version = "0.1.0"
+version = "0.1.2"
 
 [[package]]
 name = "mcp-litellm"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "dashmap",
  "futures",
@@ -1413,7 +1413,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-memory"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "dashmap",
  "http",
@@ -1430,7 +1430,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-prometheus"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "base64",
  "http",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-searxng"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "bytes",
  "futures",
@@ -1470,7 +1470,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-time"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "jiff",
  "mcp-common",

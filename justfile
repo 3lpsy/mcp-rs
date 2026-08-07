@@ -47,8 +47,10 @@ _version-bump part:
 	  inpkg && /^version[[:space:]]*=/ && !done { sub(/"[^"]*"/, "\"" new "\""); done = 1 }
 	  { print }
 	' Cargo.toml > Cargo.toml.tmp && mv Cargo.toml.tmp Cargo.toml
-	echo "[workspace.package] version: ${cur} -> ${new}"
-	echo "Next: cargo build (refresh Cargo.lock), commit, then 'just ci-tagged-release'."
+	# Sync the member versions in Cargo.lock; a stale lock fails every --locked CI step.
+	cargo update --workspace --quiet
+	echo "[workspace.package] version: ${cur} -> ${new} (Cargo.lock synced)"
+	echo "Next: commit, then 'just ci-tagged-release'."
 
 # ── Formatting / linting / tests ──────────────────────────────────────────────
 
