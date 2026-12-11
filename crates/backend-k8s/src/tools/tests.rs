@@ -1,26 +1,7 @@
 use super::events::{MAX_PAGES, event_selector, read_pages};
-use super::request::answered;
+use super::request::{KubeFailure, answered};
 
 use std::time::Duration;
-
-// A future that resolves before the deadline passes through unchanged.
-#[tokio::test]
-async fn fast_future_passes_through() {
-    let r = answered(Duration::from_secs(5), async { Ok::<i32, kube::Error>(42) }).await;
-    assert_eq!(r.unwrap(), 42);
-}
-
-// A future slower than the deadline is aborted with an error — never hangs.
-// 10ms real deadline vs a 60s sleep → returns in ~10ms (no test-util needed).
-#[tokio::test]
-async fn slow_future_times_out() {
-    let r = answered(Duration::from_millis(10), async {
-        tokio::time::sleep(Duration::from_secs(60)).await;
-        Ok::<i32, kube::Error>(1)
-    })
-    .await;
-    assert!(r.is_err(), "a call past the deadline must error, not hang");
-}
 
 #[tokio::test]
 async fn pages_are_read_to_the_end_or_flagged() {
@@ -67,9 +48,9 @@ impl std::io::Write for Buffer {
     }
 }
 
-// The tool's error names what it asked for; the unit's line, which any log reader sees, does not.
+// Exercise all request outcomes under one subscriber. Tracing caches callsite interest across test threads.
 #[tokio::test]
-async fn a_failed_kubernetes_line_names_no_namespace_or_resource() {
+async fn kubernetes_requests_preserve_results_and_redact_failure_logs() {
     let buffer = Buffer::default();
     let writer = buffer.clone();
     let subscriber = tracing_subscriber::fmt()
@@ -79,6 +60,8 @@ async fn a_failed_kubernetes_line_names_no_namespace_or_resource() {
         .with_writer(move || writer.clone())
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
+    let answer = answered(Duration::from_secs(5), async { Ok::<_, kube::Error>(42) }).await;
+    assert_eq!(answer.unwrap(), 42);
     let what = "get pod planted-namespace/planted-name";
     let unreachable = answered(Duration::from_secs(5), async {
         Err::<(), _>(kube::Error::Service(Box::new(std::io::Error::other(
@@ -91,6 +74,7 @@ async fn a_failed_kubernetes_line_names_no_namespace_or_resource() {
         Ok::<(), kube::Error>(())
     })
     .await;
+    assert!(matches!(timed_out, Err(KubeFailure::Timeout(_))));
     let refused = answered(Duration::from_secs(5), async {
         let status = kube::core::Status::failure("pods \"planted-name\" not found", "NotFound");
         Err::<(), _>(kube::Error::Api(status.with_code(404).boxed()))
@@ -105,12 +89,17 @@ async fn a_failed_kubernetes_line_names_no_namespace_or_resource() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(lines.len(), 3, "{logged}");
+    let [success, unreachable, timed_out, refused] = lines.as_slice() else {
+        panic!("expected one log entry per request: {logged}");
+    };
+    assert_eq!(success["message"], "outbound call finished");
     for line in &lines {
-        assert_eq!(line["message"], "outbound call failed");
-        assert_eq!(line["op"], "kubernetes.request");
+        assert_eq!(line["op"], "kubernetes.request", "{line}");
+    }
+    for failure in [unreachable, timed_out, refused] {
+        assert_eq!(failure["message"], "outbound call failed");
     }
     // The reason is a machine code and stays; the message, which names the pod, does not.
-    assert_eq!(lines[2]["upstream_code"], "NotFound");
+    assert_eq!(refused["upstream_code"], "NotFound");
     assert!(!logged.contains("planted"), "{logged}");
 }

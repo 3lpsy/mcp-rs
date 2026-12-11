@@ -2,7 +2,6 @@ use std::path::Path;
 
 use mcp_wire::RumConfigData;
 use sha2::{Digest, Sha256};
-use toml::Table;
 
 use crate::{
     report::{ClientError, ErrorKind},
@@ -29,63 +28,19 @@ const CONTRACT: [(&str, &str); 4] = [
         "b6b6e179508503cfe624f2331e730fcb0c0fc741fae52dc69a8f1d6974d8074f",
     ),
 ];
-const BUNDLE_SPEC: &str = "../../ci/internal/web-bundle.toml";
 
 fn read(path: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-fn table(path: &str) -> Table {
-    read(path).parse().unwrap_or_else(|e| panic!("{path}: {e}"))
-}
-
-fn text<'a>(table: &'a Table, key: &str) -> &'a str {
-    table
-        .get(key)
-        .and_then(|value| value.as_str())
-        .unwrap_or_else(|| panic!("no string `{key}`"))
-}
-
 #[test]
 fn contract_files_keep_their_pins() {
+    assert_eq!(BUNDLE_URL, "/manage/assets/vendor/openobserve-rum.js");
     for (path, pin) in CONTRACT {
         let digest = hex::encode(Sha256::digest(read(path).as_bytes()));
         assert_eq!(digest, pin, "{path} changed; review it and re-pin");
     }
-}
-
-/// The public build's fetch and forge-ci's bundle must ship the same SDK bytes at the paths the loader loads.
-#[test]
-fn the_local_and_forge_ci_bundles_pin_the_same_sdk() {
-    let local = table("rum-sdk.toml");
-    let spec = table(BUNDLE_SPEC);
-    let packages = spec["packages"].as_array().expect("[[packages]]");
-    let pinned: Vec<&Table> = packages
-        .iter()
-        .filter_map(|entry| entry.as_table())
-        .filter(|entry| text(entry, "package") == text(&local, "package"))
-        .collect();
-    let [entry] = pinned[..] else {
-        panic!("{BUNDLE_SPEC} must pin the SDK exactly once");
-    };
-    let prefixed = |key: &str| format!("sha256:{}", text(&local, key));
-    assert_eq!(text(entry, "version"), text(&local, "version"));
-    assert_eq!(text(entry, "tarball_sha256"), prefixed("tarball_sha256"));
-    let files = entry["files"].as_table().expect("files");
-    let bundle = files["bundle/openobserve-rum.js"]
-        .as_table()
-        .expect("bundle");
-    assert_eq!(text(bundle, "sha256"), prefixed("bundle_sha256"));
-    let served = format!("/manage/assets/{}", text(bundle, "destination"));
-    assert_eq!(served, BUNDLE_URL);
-    let license = files["LICENSE"].as_table().expect("LICENSE");
-    assert_eq!(text(license, "sha256"), prefixed("license_sha256"));
-    assert_eq!(
-        files.len(),
-        2,
-        "the bundle ships the SDK and its licence only"
-    );
 }
 
 /// Monitoring is opt-in by runtime configuration only: no committed file of the web UI holds a

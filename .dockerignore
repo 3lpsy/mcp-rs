@@ -11,5 +11,6 @@
 !ci/public/**
 !webui/
 !webui/**
+webui/logging/tests/internal/
 !tests/
 !tests/**
