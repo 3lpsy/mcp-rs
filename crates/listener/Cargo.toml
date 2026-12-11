@@ -1,0 +1,18 @@
+[package]
+name = "mcp-listener"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+axum = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+tower = { workspace = true }
+tracing = { workspace = true }
+
+[lints]
+workspace = true

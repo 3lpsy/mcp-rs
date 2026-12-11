@@ -1,0 +1,18 @@
+# Dual-target: wasm for the browser client, host build so its unit tests run.
+[package]
+name = "mcp-webui-provider-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true }
+mcp-apiclient = { workspace = true }
+mcp-webui-logging = { path = "../logging" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tokio = { workspace = true }
+
+[lints]
+workspace = true

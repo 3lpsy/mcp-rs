@@ -1,0 +1,27 @@
+# Browser journeys over the exact UI bundle: a workspace member outside the default members,
+# and every test is #[ignore], so only the forge-ci browser gate or `just cargo-e2e` runs them.
+[package]
+name = "mcp-e2e"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# Explicit, so a target projection that carries only this manifest still loads the workspace.
+[lib]
+path = "src/lib.rs"
+
+[dev-dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true }
+reqwest = { workspace = true }
+rustix = { workspace = true, features = ["process"] }
+rustls = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true }
+url = { workspace = true }
+tower-http = { workspace = true, features = ["fs"] }
+
+[lints]
+workspace = true

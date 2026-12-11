@@ -1,4 +1,6 @@
 /target
+/out/
+/dist-preview/
+/design/.renders/
 **/*.rs.bk
-/docs
 .env

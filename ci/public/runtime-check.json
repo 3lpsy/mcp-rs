@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "bundle_root": "/usr/local",
+  "work_root": "/tmp/mcp-check",
+  "results_path": "/tmp/mcp-check/results.json",
+  "inventory": [
+    "filesystem",
+    "k8s",
+    "litellm",
+    "memory",
+    "openobserve",
+    "prometheus",
+    "searxng",
+    "time"
+  ]
+}

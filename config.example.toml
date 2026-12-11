@@ -1,0 +1,97 @@
+[server]
+bind = "0.0.0.0:8000"
+public_origin = "https://mcp.example.org"
+log_level = "info"
+# Warn about a database statement or an outbound call at least this slow; 0 never warns.
+slow_query_ms = 200
+slow_outbound_ms = 30000
+
+[storage]
+database = "/data/mcp.sqlite"
+workspace_root = "/data/workspaces"
+
+[auth]
+seed_owner_subject_file = "/etc/mcp/secrets/seed-owner-subject"
+# Required by linked backends (rustical): seals each credential's upstream app token.
+# link_key_file = "/etc/mcp/secrets/link-key"
+
+[auth.oidc]
+issuer = "https://identity.example.org"
+project_id_file = "/etc/mcp/secrets/project-id"
+client_id_file = "/etc/mcp/secrets/client-id"
+client_secret_file = "/etc/mcp/secrets/client-secret"
+operator_role = "operator"
+
+[[auth.clients]]
+id = "example-cli"
+name = "Example CLI"
+redirect_uris = ["http://127.0.0.1:19876/callback"]
+# Set false for concurrent processes sharing one credential store to reuse refresh tokens.
+# rotate_refresh_tokens = true
+
+[[auth.seeds]]
+label = "Example automation"
+env = "MCP_SEED_AUTOMATION"
+scopes = ["time", "memory"]
+
+[backends.time]
+enabled = true
+default_timezone = "UTC"
+
+[backends.memory]
+enabled = true
+
+[backends.filesystem]
+enabled = false
+
+[backends.k8s]
+enabled = false
+allowed_namespaces = ["example"]
+
+[backends.litellm]
+enabled = false
+url = "https://litellm.example.org"
+master_key_file = "/etc/mcp/secrets/litellm-master-key"
+# The map keys are auth.seeds labels. Legacy seed_grants_file accepts bearer keys.
+named_seed_grants_file = "/etc/mcp/secrets/litellm-grants.json"
+credential_grants_file = "/etc/mcp/secrets/litellm-credential-grants.json"
+
+[backends.openobserve]
+enabled = false
+url = "https://logs.example.org"
+username = "mcp-reader"
+password_file = "/etc/mcp/secrets/openobserve-password"
+
+[backends.prometheus]
+enabled = false
+url = "https://metrics.example.org"
+
+[backends.searxng]
+enabled = false
+url = "https://search.example.org"
+
+[backends.rustical]
+enabled = false
+url = "https://calendar.example.org"
+default_timezone = "UTC"
+
+# Export of traces to an OTLP/HTTP collector. Off by default: nothing is sent, no thread is
+# started and headers_file is never opened. MCP_TRACING_* variables override each key. A span
+# carries its name, timing, route template, status, the tool name, the backend and the kind of
+# destination; never a credential, a tool argument, a result, a query or a URL.
+[telemetry.tracing]
+enabled = false
+# The collector's complete traces URL: HTTPS, no credentials, no query.
+# endpoint = "https://collector.example.org/v1/traces"
+# A private JSON object of the headers each export carries, readable by the server's user only.
+# headers_file = "/etc/mcp/secrets/otlp-headers.json"
+sample_rate = 0.1
+service_name = "mcp-rs"
+environment = "production"
+
+# Browser monitoring uses the operator's same-origin /rum/ ingress.
+[telemetry.rum]
+enabled = false
+organization_identifier = "example"
+env = "production"
+client_token_file = "/etc/mcp/secrets/browser-ingestion-token"

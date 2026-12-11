@@ -1,0 +1,13 @@
+[package]
+name = "mcp-webui-routes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+mcp-apiclient = { workspace = true }
+url = { workspace = true }
+
+[lints]
+workspace = true

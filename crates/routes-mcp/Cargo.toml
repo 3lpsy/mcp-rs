@@ -1,0 +1,39 @@
+[package]
+name = "mcp-routes-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+mcp-backend-shared = { workspace = true }
+mcp-grants = { workspace = true }
+mcp-identity = { workspace = true }
+mcp-trace-context = { workspace = true }
+mcp-listener = { workspace = true }
+http = { workspace = true }
+rmcp = { workspace = true, features = ["transport-streamable-http-server"] }
+axum = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+url = { workspace = true }
+tower = { workspace = true }
+http-body-util = { workspace = true }
+http-body = { workspace = true }
+bytes = { workspace = true }
+tokio-util = { workspace = true }
+tokio = { workspace = true }
+futures = { workspace = true }
+
+[dev-dependencies]
+reqwest = { workspace = true }
+mcp-transport-client = { workspace = true }
+mcp-logging = { workspace = true }
+mcp-telemetry = { workspace = true }
+tracing-subscriber = { workspace = true }
+opentelemetry = { workspace = true }
+opentelemetry_sdk = { workspace = true }
+
+[lints]
+workspace = true

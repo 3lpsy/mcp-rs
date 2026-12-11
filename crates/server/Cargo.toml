@@ -1,0 +1,45 @@
+[package]
+name = "mcp-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+mcp-backend-shared = { workspace = true }
+mcp-transport-client = { workspace = true }
+mcp-logging = { workspace = true }
+mcp-listener = { workspace = true }
+mcp-routes-mcp = { workspace = true }
+serde_json = { workspace = true }
+mcp-grants = { workspace = true }
+mcp-identity = { workspace = true }
+mcp-handlers = { workspace = true }
+mcp-routes = { workspace = true }
+mcp-router = { workspace = true }
+mcp-config = { workspace = true }
+mcp-telemetry = { workspace = true }
+mcp-trace-context = { workspace = true }
+axum = { workspace = true, features = ["original-uri"] }
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+url = { workspace = true }
+mcp-backend-filesystem = { workspace = true }
+mcp-backend-k8s = { workspace = true }
+mcp-backend-litellm = { workspace = true }
+mcp-backend-memory = { workspace = true }
+mcp-backend-openobserve = { workspace = true }
+mcp-backend-prometheus = { workspace = true }
+mcp-backend-rustical = { workspace = true }
+mcp-backend-searxng = { workspace = true }
+mcp-backend-time = { workspace = true }
+
+[dev-dependencies]
+reqwest = { workspace = true }
+tempfile = { workspace = true }
+toml = { workspace = true }
+wiremock = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "mcp-webui-view-workspaces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true }
+mcp-wire = { workspace = true }
+mcp-webui-component-kit = { path = "../component-kit" }
+mcp-apiclient = { workspace = true }
+mcp-webui-routes = { path = "../routes" }
+
+[lints]
+workspace = true

@@ -1,33 +1,61 @@
 [workspace]
 resolver = "2"
-members = [
-    "crates/mcp-common",
-    "crates/mcp-filesystem",
-    "crates/mcp-k8s",
-    "crates/mcp-launcher",
-    "crates/mcp-litellm",
-    "crates/mcp-memory",
-    "crates/mcp-prometheus",
-    "crates/mcp-searxng",
-    "crates/mcp-time",
-]
+members = ["crates/*", "webui/*", "tests/e2e", "tests/packaged-server"]
+default-members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.2"
-authors = ["3lpsy"]
-edition = "2021"
-rust-version = "1.85"
-homepage = "https://github.com/3lpsy/mcp-rs"
-repository = "https://github.com/3lpsy/mcp-rs"
+version = "0.6.0"
+edition = "2024"
 license = "MIT"
 
+# Unsafe code is allowed only where a C interface needs it, item by item.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
 [workspace.dependencies]
-rmcp = { version = "1.6", default-features = false, features = ["server", "macros", "schemars", "transport-streamable-http-server"] }
+mcp-apiclient = { path = "crates/apiclient" }
+mcp-backend-filesystem = { path = "crates/backend-filesystem" }
+mcp-backend-k8s = { path = "crates/backend-k8s" }
+mcp-backend-litellm = { path = "crates/backend-litellm" }
+mcp-backend-memory = { path = "crates/backend-memory" }
+mcp-backend-openobserve = { path = "crates/backend-openobserve" }
+mcp-backend-prometheus = { path = "crates/backend-prometheus" }
+mcp-backend-rustical = { path = "crates/backend-rustical" }
+mcp-backend-searxng = { path = "crates/backend-searxng" }
+mcp-backend-shared = { path = "crates/backend-shared" }
+mcp-backend-time = { path = "crates/backend-time" }
+mcp-config = { path = "crates/config" }
+mcp-grants = { path = "crates/grants" }
+mcp-handlers = { path = "crates/handlers" }
+mcp-identity = { path = "crates/identity" }
+mcp-listener = { path = "crates/listener" }
+mcp-logging = { path = "crates/logging" }
+mcp-migrations = { path = "crates/migrations" }
+mcp-orm = { path = "crates/orm" }
+mcp-queries = { path = "crates/queries" }
+mcp-router = { path = "crates/router" }
+mcp-routes = { path = "crates/routes" }
+mcp-routes-mcp = { path = "crates/routes-mcp" }
+mcp-telemetry = { path = "crates/telemetry" }
+mcp-trace-context = { path = "crates/trace-context" }
+mcp-transport-client = { path = "crates/transport-client" }
+mcp-ui-fixtures = { path = "crates/ui-fixtures" }
+mcp-web-assets = { path = "crates/web-assets" }
+mcp-wire = { path = "crates/wire" }
+mcp-wire-meta = { path = "crates/wire-meta" }
+
+sea-orm = { version = "2", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio-rustls"] }
+sea-orm-migration = { version = "2", default-features = false, features = ["sqlx-sqlite", "runtime-tokio-rustls"] }
+toml = "0.9"
+rmcp = { version = "=3.8.0", default-features = false, features = ["server", "macros", "schemars"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "fs", "process", "io-util", "net", "time"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio", "json", "query"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["trace"] }
 hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["server-auto", "service", "tokio"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+libc = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 schemars = "1"
@@ -35,16 +63,17 @@ thiserror = "2"
 anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "rustls-native-certs", "json", "stream", "gzip", "http2"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "rustls-native-certs", "json", "stream", "gzip", "http2"] }
 sha2 = "0.11"
 hex = "0.4"
 subtle = "2"
+base64 = "0.22"
+ring = "0.17"
 tempfile = "3"
 walkdir = "2"
 glob = "0.3"
 similar = { version = "2.7", features = ["text"] }
 futures = "0.3"
-async-trait = "0.1"
 dashmap = "6"
 jiff = { version = "0.2", features = ["serde"] }
 kube = { version = "3", default-features = false, features = ["client", "rustls-tls", "ring", "config"] }
@@ -54,16 +83,47 @@ url = "2"
 bytes = "1"
 http = "1"
 http-body-util = "0.1"
+http-body = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+html-escape = "0.2"
+roxmltree = "0.21"
+sqlparser = { version = "0.62", features = ["visitor"] }
+# Trace export, pinned exactly as the sibling projects pin it: API, SDK and the OTLP messages.
+opentelemetry = { version = "=0.33.1", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "=0.33.1", default-features = false, features = ["trace"] }
+opentelemetry-proto = { version = "=0.33.1", default-features = false, features = ["gen-tonic-messages", "trace"] }
+prost = "0.14"
+wiremock = "0.6"
+# Process groups and file checks in the packaged-server check and the browser journeys.
+rustix = "=1.1.4"
+dioxus = { version = "0.7", default-features = false, features = ["launch", "lib", "router", "web"] }
+# Pinned exactly: the wasm-bindgen CLI that post-processes the wasm must match.
+wasm-bindgen = "=0.2.125"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+gloo-net = { version = "0.6", default-features = false, features = ["http", "json"] }
+gloo-timers = { version = "0.3", features = ["futures"] }
+log = "0.4"
 
-[workspace.dependencies.wiremock]
-version = "0.6"
-
+# A handler panic unwinds and ends only its own request or connection, not the server.
 [profile.release]
-opt-level = 3
 lto = "thin"
-codegen-units = 1
 strip = "symbols"
-panic = "abort"
 
-[profile.release.package."*"]
-opt-level = 3
+# Small wasm for the UI; panic=abort drops the unwinding machinery.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = true
+
+# Fast incremental wasm build for local previews and screenshot captures.
+[profile.wasm-preview]
+inherits = "dev"
+opt-level = 1
+debug = false
+debug-assertions = false
+incremental = true

@@ -1,0 +1,30 @@
+[package]
+name = "mcp-backend-openobserve"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+mcp-backend-shared = { workspace = true }
+mcp-trace-context = { workspace = true }
+mcp-transport-client = { workspace = true }
+thiserror = { workspace = true }
+mcp-config = { workspace = true }
+rmcp = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true }
+url = { workspace = true }
+base64 = { workspace = true }
+sqlparser = { workspace = true }
+
+[dev-dependencies]
+wiremock = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

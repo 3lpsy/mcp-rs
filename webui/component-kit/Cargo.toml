@@ -1,0 +1,18 @@
+[package]
+name = "mcp-webui-component-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true }
+mcp-wire = { workspace = true }
+mcp-apiclient = { workspace = true }
+mcp-webui-provider-api = { path = "../provider-api" }
+mcp-webui-routes = { path = "../routes" }
+jiff = { workspace = true }
+web-sys = { workspace = true, features = ["Window","Location","Navigator","Clipboard","Document","Element","HtmlTextAreaElement","console","RequestCredentials","RequestRedirect","Crypto"] }
+
+[lints]
+workspace = true

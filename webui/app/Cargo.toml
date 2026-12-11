@@ -1,0 +1,25 @@
+[package]
+name = "mcp-webui-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true }
+mcp-apiclient = { workspace = true }
+mcp-wire = { workspace = true }
+mcp-webui-provider-api = { path = "../provider-api" }
+mcp-webui-routes = { path = "../routes" }
+mcp-webui-component-kit = { path = "../component-kit" }
+mcp-webui-view-keys = { path = "../view-keys" }
+mcp-webui-view-grants = { path = "../view-grants" }
+mcp-webui-view-workspaces = { path = "../view-workspaces" }
+mcp-webui-view-logs = { path = "../view-logs" }
+mcp-webui-view-consent = { path = "../view-consent" }
+mcp-webui-logging = { path = "../logging" }
+wasm-bindgen = { workspace = true }
+web-sys = { workspace = true, features = ["Window","Location","Navigator","Clipboard","Document","Element","HtmlTextAreaElement","console","RequestCredentials","RequestRedirect","Crypto"] }
+
+[lints]
+workspace = true

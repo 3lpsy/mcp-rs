@@ -1,0 +1,33 @@
+[package]
+name = "mcp-backend-litellm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+mcp-trace-context = { workspace = true }
+mcp-transport-client = { workspace = true }
+mcp-backend-shared = { workspace = true }
+thiserror = { workspace = true }
+mcp-config = { workspace = true }
+rmcp = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true }
+url = { workspace = true }
+subtle = { workspace = true }
+dashmap = { workspace = true }
+jiff = { workspace = true }
+futures = { workspace = true }
+http = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock = { workspace = true }
+
+[lints]
+workspace = true

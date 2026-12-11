@@ -1,0 +1,19 @@
+[package]
+name = "mcp-webui-view-keys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true }
+mcp-wire = { workspace = true }
+mcp-apiclient = { workspace = true }
+mcp-webui-component-kit = { path = "../component-kit" }
+web-sys = { workspace = true, features = ["Window","Location","Navigator","Clipboard","Document","Element","HtmlTextAreaElement","console","RequestCredentials","RequestRedirect","Crypto"] }
+wasm-bindgen-futures = { workspace = true }
+wasm-bindgen = { workspace = true }
+js-sys = { workspace = true }
+
+[lints]
+workspace = true

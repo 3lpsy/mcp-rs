@@ -1,0 +1,636 @@
+# Declarative `forge-ci uishot` manifest covering mcp-rs management and OAuth consent UI routes,
+# forms, disclosures, linked-account flows, pagination, empty states, and error states.
+schema = 1
+mode = "http-mock"
+dist = "dist-preview"
+base_path = "/"
+fixtures_cmd = ["cargo", "run", "--locked", "--quiet", "-p", "mcp-ui-fixtures", "--"]
+viewports = ["desktop", "mobile"]
+
+# --- API Keys (/manage, /manage/keys) ---
+
+[[shots]]
+name = "manage-index"
+route = "/manage"
+scenario = "default"
+wait_for = "ul.records li.record"
+viewports = ["desktop"]
+
+[[shots]]
+name = "keys-default"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "ul.records li.record"
+
+[[shots]]
+name = "keys-skip-link-focused"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "ul.records li.record"
+viewports = ["desktop"]
+clip = "viewport"
+actions = [
+  { press = "Tab" },
+]
+
+[[shots]]
+name = "keys-paged"
+route = "/manage/keys?cursor=k-page-2"
+scenario = "default"
+wait_for = "ul.records li.record"
+
+[[shots]]
+name = "keys-workspace-filtered"
+route = "/manage/keys?workspace_id=0123456789abcdef0123456789abcdef"
+scenario = "default"
+wait_for = "ul.records li.record"
+viewports = ["desktop"]
+
+[[shots]]
+name = "keys-empty"
+route = "/manage/keys"
+scenario = "empty"
+wait_for = "main#content p"
+clip = "viewport"
+
+[[shots]]
+name = "keys-empty-eligible"
+route = "/manage/keys"
+scenario = "no-default-workspace"
+wait_for = "details.create > summary"
+clip = "viewport"
+
+[[shots]]
+name = "keys-create-open"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] fieldset.scope-field" },
+]
+
+[[shots]]
+name = "keys-create-ready"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+viewports = ["desktop"]
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='label']" },
+  { fill = { selector = "details.create input[name='label']", value = "CI deploy key" } },
+  { click = "details.create input[value='memory']" },
+  { wait_for = "details.create button[type='submit']:not([disabled])" },
+]
+
+[[shots]]
+name = "keys-create-custom-default"
+route = "/manage/keys"
+scenario = "custom-default-workspace"
+wait_for = "details.create > summary"
+viewports = ["desktop"]
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] select[name='workspace_id']" },
+]
+
+[[shots]]
+name = "keys-create-no-default"
+route = "/manage/keys"
+scenario = "no-default-workspace"
+wait_for = "details.create > summary"
+viewports = ["desktop"]
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] select[name='workspace_id']" },
+]
+
+[[shots]]
+name = "keys-create-error"
+route = "/manage/keys"
+scenario = "action-error"
+wait_for = "details.create > summary"
+allow_errors = true
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='label']" },
+  { fill = { selector = "details.create input[name='label']", value = "Invalid key" } },
+  { click = "details.create input[value='memory']" },
+  { wait_for = "details.create button[type='submit']:not([disabled])" },
+  { click = "details.create button[type='submit']" },
+  { wait_for = "details.create p[role='alert']" },
+]
+
+[[shots]]
+name = "keys-create-linked-disconnected"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+]
+
+[[shots]]
+name = "keys-create-linked-waiting"
+route = "/manage/keys"
+scenario = "link-pending"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link p.account[role='status']" },
+]
+
+[[shots]]
+name = "keys-create-linked-connected"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link table.grid" },
+]
+
+[[shots]]
+name = "keys-create-linked-ready"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { fill = { selector = "details.create input[name='label']", value = "Calendar agent" } },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link table.grid select" },
+  { fill = { selector = ".link table.grid select[aria-label='Personal events']", value = "0.events.write" } },
+  { fill = { selector = ".link table.grid select[aria-label='Personal tasks']", value = "0.tasks.read" } },
+  { wait_for = "details.create button[type='submit']:not([disabled])" },
+]
+
+[[shots]]
+name = "keys-create-linked-error"
+route = "/manage/keys"
+scenario = "action-error"
+wait_for = "details.create > summary"
+viewports = ["desktop"]
+allow_errors = true
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link p[role='alert']" },
+]
+
+[[shots]]
+name = "keys-create-linked-poll-error"
+route = "/manage/keys"
+scenario = "expired"
+wait_for = "details.create > summary"
+viewports = ["desktop"]
+allow_errors = true
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[value='rustical']" },
+  { click = "details.create input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link p[role='alert']" },
+]
+
+[[shots]]
+name = "keys-issued"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+clip = "viewport"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='label']" },
+  { fill = { selector = "details.create input[name='label']", value = "CI deploy key" } },
+  { click = "details.create input[value='memory']" },
+  { wait_for = "details.create button[type='submit']:not([disabled])" },
+  { click = "details.create button[type='submit']" },
+  { wait_for = "textarea#issued" },
+]
+
+[[shots]]
+name = "keys-issued-copied"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "details.create > summary"
+clip = "viewport"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='label']" },
+  { fill = { selector = "details.create input[name='label']", value = "CI deploy key" } },
+  { click = "details.create input[value='memory']" },
+  { wait_for = "details.create button[type='submit']:not([disabled])" },
+  { click = "details.create button[type='submit']" },
+  { wait_for = "textarea#issued" },
+  { click = "section.narrow .actions button" },
+  { wait_for = "section.narrow p[role='status']:not(:empty)" },
+]
+
+[[shots]]
+name = "keys-revoke-open"
+route = "/manage/keys"
+scenario = "default"
+wait_for = "li.record details.action > summary"
+actions = [
+  { click = "li.record details.action > summary" },
+  { wait_for = "li.record details.action[open] button.danger" },
+]
+
+[[shots]]
+name = "keys-revoke-error"
+route = "/manage/keys"
+scenario = "action-error"
+wait_for = "li.record details.action > summary"
+viewports = ["desktop"]
+allow_errors = true
+actions = [
+  { click = "li.record details.action > summary" },
+  { wait_for = "li.record details.action[open] button.danger" },
+  { click = "li.record details.action[open] button.danger" },
+  { wait_for = "li.record details.action[open] p[role='alert']" },
+]
+
+[[shots]]
+name = "keys-signed-out"
+route = "/manage/keys"
+scenario = "signed-out"
+wait_for = "section[role='alert']"
+clip = "viewport"
+allow_errors = true
+
+[[shots]]
+name = "keys-forbidden"
+route = "/manage/keys"
+scenario = "forbidden"
+wait_for = "section[role='alert']"
+clip = "viewport"
+allow_errors = true
+
+[[shots]]
+name = "keys-error"
+route = "/manage/keys"
+scenario = "error"
+wait_for = "section[role='alert']"
+clip = "viewport"
+allow_errors = true
+
+# --- OAuth Grants (/manage/grants) ---
+
+[[shots]]
+name = "grants-default"
+route = "/manage/grants"
+scenario = "default"
+wait_for = "ul.records li.record"
+
+[[shots]]
+name = "grants-paged"
+route = "/manage/grants?cursor=g-page-2"
+scenario = "default"
+wait_for = "ul.records li.record"
+viewports = ["desktop"]
+
+[[shots]]
+name = "grants-workspace-filtered"
+route = "/manage/grants?workspace_id=0123456789abcdef0123456789abcdef"
+scenario = "default"
+wait_for = "ul.records li.record"
+viewports = ["desktop"]
+
+[[shots]]
+name = "grants-revoke-open"
+route = "/manage/grants"
+scenario = "default"
+wait_for = "li.record details.action > summary"
+actions = [
+  { click = "li.record details.action > summary" },
+  { wait_for = "li.record details.action[open] button.danger" },
+]
+
+[[shots]]
+name = "grants-revoke-error"
+route = "/manage/grants"
+scenario = "action-error"
+wait_for = "li.record details.action > summary"
+allow_errors = true
+actions = [
+  { click = "li.record details.action > summary" },
+  { wait_for = "li.record details.action[open] button.danger" },
+  { click = "li.record details.action[open] button.danger" },
+  { wait_for = "li.record details.action[open] p[role='alert']" },
+]
+
+[[shots]]
+name = "grants-empty"
+route = "/manage/grants"
+scenario = "empty"
+wait_for = "main#content p"
+clip = "viewport"
+
+[[shots]]
+name = "grants-error"
+route = "/manage/grants"
+scenario = "error"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+# --- Workspaces (/manage/workspaces) ---
+
+[[shots]]
+name = "workspaces-default"
+route = "/manage/workspaces"
+scenario = "default"
+wait_for = "ul.records li.record"
+
+[[shots]]
+name = "workspaces-create-open"
+route = "/manage/workspaces"
+scenario = "default"
+wait_for = "details.create > summary"
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='name']" },
+]
+
+[[shots]]
+name = "workspaces-create-error"
+route = "/manage/workspaces"
+scenario = "action-error"
+wait_for = "details.create > summary"
+allow_errors = true
+actions = [
+  { click = "details.create > summary" },
+  { wait_for = "details.create[open] input[name='name']" },
+  { fill = { selector = "details.create input[name='name']", value = "Duplicate" } },
+  { click = "details.create button[type='submit']" },
+  { wait_for = "details.create p[role='alert']" },
+]
+
+[[shots]]
+name = "workspaces-rename-open"
+route = "/manage/workspaces"
+scenario = "default"
+wait_for = "li.record .row-actions details.action > summary"
+actions = [
+  { click = "li.record .row-actions details.action > summary" },
+  { wait_for = "li.record .row-actions details.action[open] input[name='name']" },
+]
+
+[[shots]]
+name = "workspaces-rename-error"
+route = "/manage/workspaces"
+scenario = "action-error"
+wait_for = "li.record .row-actions details.action > summary"
+allow_errors = true
+actions = [
+  { click = "li.record .row-actions details.action > summary" },
+  { wait_for = "li.record .row-actions details.action[open] input[name='name']" },
+  { fill = { selector = "li.record .row-actions details.action[open] input[name='name']", value = "Renamed" } },
+  { click = "li.record .row-actions details.action[open] button[type='submit']" },
+  { wait_for = "li.record .row-actions details.action[open] p[role='alert']" },
+]
+
+[[shots]]
+name = "workspaces-archive-open"
+route = "/manage/workspaces"
+scenario = "default"
+wait_for = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2) > summary"
+actions = [
+  { click = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2) > summary" },
+  { wait_for = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2)[open] button.danger" },
+]
+
+[[shots]]
+name = "workspaces-archive-error"
+route = "/manage/workspaces"
+scenario = "action-error"
+wait_for = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2) > summary"
+allow_errors = true
+actions = [
+  { click = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2) > summary" },
+  { wait_for = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2)[open] button.danger" },
+  { click = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2)[open] button.danger" },
+  { wait_for = "li.record:nth-of-type(3) .row-actions details.action:nth-of-type(2)[open] p[role='alert']" },
+]
+
+[[shots]]
+name = "workspaces-empty"
+route = "/manage/workspaces"
+scenario = "empty"
+wait_for = "main#content p"
+clip = "viewport"
+
+[[shots]]
+name = "workspaces-error"
+route = "/manage/workspaces"
+scenario = "error"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+# --- Logs (/manage/logs) ---
+
+[[shots]]
+name = "logs-default"
+route = "/manage/logs"
+scenario = "default"
+wait_for = "ol.records.events li.record"
+
+[[shots]]
+name = "logs-paged"
+route = "/manage/logs?cursor=100"
+scenario = "default"
+wait_for = "ol.records.events li.record"
+viewports = ["desktop"]
+
+[[shots]]
+name = "logs-empty"
+route = "/manage/logs"
+scenario = "empty"
+wait_for = "main#content p"
+clip = "viewport"
+
+[[shots]]
+name = "logs-error"
+route = "/manage/logs"
+scenario = "error"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+# --- OAuth Consent (/oauth/consent) ---
+
+[[shots]]
+name = "consent-default"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "default"
+wait_for = "form.consent button[value='allow']"
+
+[[shots]]
+name = "consent-no-client-name"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "no-default-workspace"
+wait_for = "form.consent select[name='workspace_id']"
+
+[[shots]]
+name = "consent-custom-default"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "custom-default-workspace"
+wait_for = "form.consent select[name='workspace_id']"
+viewports = ["desktop"]
+
+[[shots]]
+name = "consent-no-scopes-selected"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "default"
+wait_for = "form.consent button[value='allow']"
+viewports = ["desktop"]
+actions = [
+  { click = "form.consent input[value='memory']" },
+  { click = "form.consent input[value='time']" },
+  { wait_for = "form.consent button[value='allow'][disabled]" },
+]
+
+[[shots]]
+name = "consent-linked-disconnected"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "default"
+wait_for = "form.consent input[value='rustical']"
+actions = [
+  { click = "form.consent input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+]
+
+[[shots]]
+name = "consent-linked-waiting"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "link-pending"
+wait_for = "form.consent input[value='rustical']"
+actions = [
+  { click = "form.consent input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link p.account[role='status']" },
+]
+
+[[shots]]
+name = "consent-linked-connected"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "default"
+wait_for = "form.consent input[value='rustical']"
+actions = [
+  { click = "form.consent input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link table.grid" },
+]
+
+[[shots]]
+name = "consent-linked-ready"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "default"
+wait_for = "form.consent input[value='rustical']"
+actions = [
+  { click = "form.consent input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link table.grid select" },
+  { fill = { selector = ".link table.grid select[aria-label='Personal events']", value = "0.events.write" } },
+  { wait_for = "form.consent button[value='allow']:not([disabled])" },
+]
+
+[[shots]]
+name = "consent-linked-error"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "action-error"
+wait_for = "form.consent input[value='rustical']"
+viewports = ["desktop"]
+allow_errors = true
+actions = [
+  { click = "form.consent input[value='rustical']" },
+  { wait_for = ".link button.secondary" },
+  { click = ".link button.secondary" },
+  { wait_for = ".link p[role='alert']" },
+]
+
+[[shots]]
+name = "consent-ineligible"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "empty"
+wait_for = "form.consent button[value='deny']"
+clip = "viewport"
+
+[[shots]]
+name = "consent-expired"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "expired"
+wait_for = "section[role='alert']"
+clip = "viewport"
+allow_errors = true
+
+[[shots]]
+name = "consent-signed-out"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "signed-out"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+[[shots]]
+name = "consent-forbidden"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "forbidden"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+[[shots]]
+name = "consent-error"
+route = "/oauth/consent?request_id=req-consent-01"
+scenario = "error"
+wait_for = "section[role='alert']"
+viewports = ["desktop"]
+clip = "viewport"
+allow_errors = true
+
+# --- Fallback ---
+
+[[shots]]
+name = "not-found"
+route = "/unknown"
+scenario = "default"
+wait_for = "main#content h1"
+clip = "viewport"
+
+[[shots]]
+name = "not-found-invalid-query"
+route = "/manage/keys?unknown=1"
+scenario = "default"
+wait_for = "main#content h1"
+viewports = ["desktop"]
+clip = "viewport"
