@@ -8,8 +8,6 @@ use crate::{
     set_slow_query_threshold, slow_query_threshold,
 };
 
-mod line;
-
 const PARENT: &str = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01";
 
 #[test]

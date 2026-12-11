@@ -1,11 +1,12 @@
 //! The one line a unit logs when it ends, read back through the JSON log format.
+//! A separate process isolates tracing's callsite cache from tests that run without a subscriber.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::Value;
 
-use crate::{
+use mcp_trace_context::{
     Operation, Unit, note_peer, note_resends, note_status, note_upstream_code, operation_result,
     set_slow_outbound_threshold, slow_outbound_threshold, traceparent,
 };
